@@ -3,10 +3,10 @@
 set -Eeuo pipefail
 
 IMAGE="${1:?Docker image argument is required}"
-CONTAINER="gidiovet-web"
-ROLLBACK="gidiovet-web-rollback"
-PORT=80
-
+CONTAINER="${CONTAINER:-gidiovet-web}"
+ROLLBACK="${ROLLBACK:-gidiovet-web-rollback}"
+PORT="${PORT:-80}"
+PULL_IMAGE="${PULL_IMAGE:-true}"
 health_check() {
     for attempt in $(seq 1 15); do
         if curl -fsS --max-time 3 \
@@ -25,9 +25,13 @@ health_check() {
 echo "Starting Gidiovet deployment"
 echo "Target image: $IMAGE"
 
-echo "Pulling Docker image..."
-docker pull "$IMAGE"
-
+if [ "$PULL_IMAGE" = "true" ]; then
+    echo "Pulling Docker image..."
+    docker pull "$IMAGE"
+else
+    echo "Using locally available Docker image..."
+    docker image inspect "$IMAGE" > /dev/null
+fi
 echo "Checking current application..."
 docker inspect "$CONTAINER" > /dev/null
 health_check
