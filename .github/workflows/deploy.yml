@@ -25,13 +25,14 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.head_repository.full_name == 'luonggideon-ui/gidiovet-veterinary-care'
 
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
       - name: Checkout deployment code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
@@ -40,7 +41,7 @@ jobs:
         run: bash -n scripts/deploy.sh
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: arn:aws:iam::722375386051:role/gidiovet-github-actions-deploy-role
           aws-region: us-east-1
